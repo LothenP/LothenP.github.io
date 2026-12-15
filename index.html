@@ -27,6 +27,8 @@
       --track: #3c424c;
       --track-edge: rgba(255, 255, 255, 0.14);
       --knob: #f7f5f0;
+      --field: #22262c;
+      --field-line: #3c4450;
     }
 
     :root[data-theme="light"] {
@@ -43,6 +45,8 @@
       --track: #d2c9bb;
       --track-edge: rgba(28, 25, 21, 0.16);
       --knob: #ffffff;
+      --field: #fffdf9;
+      --field-line: #d9d0c4;
     }
 
     * { box-sizing: border-box; }
@@ -100,6 +104,59 @@
 
     .theme-name::before { content: "Dark"; }
     :root[data-theme="light"] .theme-name::before { content: "Light"; }
+
+    .search {
+      display: flex;
+      gap: 0.4rem;
+      flex: 1 1 16rem;
+      min-width: 0;
+      max-width: 28rem;
+    }
+
+    .search input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0.45rem 0.8rem;
+      border: 1px solid var(--field-line);
+      border-radius: 999px;
+      background: var(--field);
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.95rem;
+    }
+
+    .search input::placeholder { color: var(--muted); }
+
+    .search button {
+      flex: none;
+      padding: 0.45rem 0.85rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--fg);
+      color: var(--bg);
+      font: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .search button:hover { opacity: 0.88; }
+
+    .search input:focus-visible,
+    .search button:focus-visible {
+      outline: 2px solid var(--fg);
+      outline-offset: 2px;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
 
     .switch {
       display: inline-flex;
@@ -237,8 +294,50 @@
     .site-name,
     .tagline { margin-bottom: 0; }
 
+    .results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .result {
+      display: block;
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--side);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .result:hover { border-color: var(--muted); }
+
+    .crumb {
+      margin: 0 0 0.3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .snippet { margin: 0; }
+
+    mark {
+      padding: 0 0.12em;
+      border-radius: 3px;
+      background: #f3e2a6;
+      color: #1c1915;
+    }
+
+    .empty { color: var(--muted); }
+
     @media (max-width: 700px) {
-      .banner { padding: 0.85rem 1rem; }
+      .banner { flex-wrap: wrap; padding: 0.85rem 1rem; }
+      .search { flex: 1 1 100%; max-width: none; }
       .shell { flex-direction: column; }
       .side {
         width: auto;
@@ -260,6 +359,11 @@
       <p class="site-name">LothenP</p>
       <p class="tagline">Lorem ipsum dolor sit amet.</p>
     </div>
+    <form class="search" id="search-form" role="search">
+      <label class="sr" for="search-input">Search pages</label>
+      <input id="search-input" type="search" name="q" placeholder="Search pages" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
     <div class="theme">
       <span class="theme-name" id="theme-name"></span>
       <div id="theme-switch" class="switch" role="switch" aria-checked="true" tabindex="0" aria-label="Dark mode">
@@ -331,6 +435,10 @@
       <section data-page-panel="projects-1b" hidden><h1>Projects 1b</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa.</p></section>
       <section data-page-panel="projects-2" hidden><h1>Projects 2</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
       <section data-page-panel="projects-3" hidden><h1>Projects 3</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></section>
+      <section data-page-panel="search" hidden>
+        <h1 id="search-heading">Results</h1>
+        <div id="search-results"></div>
+      </section>
     </main>
   </div>
   <script>
@@ -375,21 +483,151 @@
         }
       }
 
+      function safeDecode(value) {
+        try { return decodeURIComponent(value.replace(/\+/g, " ")); }
+        catch (e) { return value; }
+      }
+
+      function itemLabel(item) {
+        return item.textContent.replace(/\s+/g, " ").trim();
+      }
+
+      function breadcrumb(id) {
+        var item = nav.querySelector('.item[data-page="' + id + '"]');
+        var names = [];
+        var current = item;
+        while (current) {
+          names.unshift(itemLabel(current));
+          var box = current.parentElement;
+          var container = box.classList.contains("children") ? box : box.parentElement;
+          if (!container || !container.classList.contains("children")) break;
+          var parentNode = container.parentElement;
+          if (!parentNode || !parentNode.classList.contains("node")) break;
+          current = parentNode.querySelector(":scope > .item");
+        }
+        return names;
+      }
+
+      function snippet(text, query) {
+        var at = text.toLowerCase().indexOf(query.toLowerCase());
+        if (at < 0) return null;
+        var start = Math.max(0, at - 36);
+        var end = Math.min(text.length, at + query.length + 56);
+        var slice = text.slice(start, end);
+        var rel = at - start;
+        return {
+          before: (start > 0 ? "…" : "") + slice.slice(0, rel),
+          match: slice.slice(rel, rel + query.length),
+          after: slice.slice(rel + query.length) + (end < text.length ? "…" : "")
+        };
+      }
+
+      function renderSearch(query) {
+        var heading = document.getElementById("search-heading");
+        var list = document.getElementById("search-results");
+        var q = query.trim();
+        heading.textContent = 'Results for "' + q + '"';
+        list.textContent = "";
+        var input = document.getElementById("search-input");
+        if (input && document.activeElement !== input) input.value = q;
+        if (!q) {
+          var prompt = document.createElement("p");
+          prompt.className = "empty";
+          prompt.textContent = "Type a word to search these pages.";
+          list.appendChild(prompt);
+          return;
+        }
+        var matches = [];
+        document.querySelectorAll("[data-page-panel]").forEach(function (section) {
+          var pageId = section.getAttribute("data-page-panel");
+          if (pageId === "search") return;
+          var text = Array.prototype.map.call(section.querySelectorAll("h1, p"), function (el) {
+            return el.textContent.trim();
+          }).join(" ");
+          if (text.toLowerCase().indexOf(q.toLowerCase()) < 0) return;
+          matches.push({ id: pageId, text: text });
+        });
+        if (!matches.length) {
+          var empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No pages contain \"" + q + "\". Try a different word.";
+          list.appendChild(empty);
+          return;
+        }
+        var ul = document.createElement("ul");
+        ul.className = "results";
+        matches.forEach(function (hit) {
+          var li = document.createElement("li");
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "result";
+          button.setAttribute("data-result", hit.id);
+          var crumb = document.createElement("p");
+          crumb.className = "crumb";
+          crumb.textContent = breadcrumb(hit.id).join(" > ");
+          var snip = document.createElement("p");
+          snip.className = "snippet";
+          var parts = snippet(hit.text, q);
+          snip.appendChild(document.createTextNode(parts.before));
+          var mark = document.createElement("mark");
+          mark.textContent = parts.match;
+          snip.appendChild(mark);
+          snip.appendChild(document.createTextNode(parts.after));
+          button.appendChild(crumb);
+          button.appendChild(snip);
+          li.appendChild(button);
+          ul.appendChild(li);
+        });
+        list.appendChild(ul);
+      }
+
       function showPage(id, updateUrl) {
-        if (!panel(id)) id = "home";
+        var isSearch = id === "search" || id.indexOf("search=") === 0;
+        var query = "";
+        if (isSearch) {
+          query = id.indexOf("search=") === 0 ? safeDecode(id.slice(7)) : "";
+          id = "search";
+        } else if (!panel(id)) {
+          id = "home";
+        }
         document.querySelectorAll("[data-page-panel]").forEach(function (section) {
           section.hidden = section.getAttribute("data-page-panel") !== id;
         });
         nav.querySelectorAll(".item").forEach(function (item) {
-          if (item.getAttribute("data-page") === id) item.setAttribute("aria-current", "page");
+          if (!isSearch && item.getAttribute("data-page") === id) item.setAttribute("aria-current", "page");
           else item.removeAttribute("aria-current");
         });
-        expandAncestors(id);
+        if (isSearch) renderSearch(query);
+        else expandAncestors(id);
         if (updateUrl) {
-          var next = "#" + id;
+          var next = isSearch ? "#search=" + encodeURIComponent(query) : "#" + id;
           if (location.hash !== next) history.replaceState(null, "", next);
         }
       }
+
+      document.getElementById("search-results").addEventListener("click", function (event) {
+        var button = event.target.closest("[data-result]");
+        if (!button) return;
+        showPage(button.getAttribute("data-result"), true);
+      });
+
+      var searchForm = document.getElementById("search-form");
+      var searchInput = document.getElementById("search-input");
+      var searchTimer;
+      searchForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var q = searchInput.value.trim();
+        if (!q) return;
+        showPage("search=" + encodeURIComponent(q), true);
+      });
+      searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        var q = searchInput.value.trim();
+        if (!q) return;
+        searchTimer = setTimeout(function () {
+          showPage("search=" + encodeURIComponent(q), true);
+        }, 180);
+      });
 
       nav.addEventListener("click", function (event) {
         var item = event.target.closest(".item");
