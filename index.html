@@ -11,7 +11,6 @@
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
     } catch (e) {}
-    if (location.hash === "#settings") document.documentElement.classList.add("is-settings");
   </script>
   <style>
     :root {
@@ -147,43 +146,76 @@
     .side {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
-      width: 12rem;
+      gap: 0.2rem;
+      width: 15rem;
       flex: none;
-      padding: 0.85rem 0.7rem;
+      padding: 0.75rem 0.65rem;
       background: var(--side);
       border-right: 1px solid var(--line);
     }
 
-    .tab {
-      display: block;
-      padding: 0.55rem 0.8rem;
+    .children {
+      display: none;
+      flex-direction: column;
+      gap: 0.15rem;
+      margin-top: 0.15rem;
+      padding-left: 0.7rem;
+    }
+
+    .children.open { display: flex; }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 0;
       border-radius: 10px;
+      background: transparent;
       color: var(--muted);
+      font: inherit;
       font-size: 0.95rem;
-      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
       transition: background-color 0.18s ease, color 0.18s ease;
     }
 
-    .tab:hover {
+    .item:hover {
       background: var(--hover);
       color: var(--fg);
     }
 
-    html:not(.is-settings) .tab[href="#home"],
-    html.is-settings .tab[href="#settings"] {
+    .item[aria-current="page"] {
       background: var(--active);
       color: var(--active-fg);
     }
 
-    :root[data-theme="light"]:not(.is-settings) .tab[href="#home"],
-    :root[data-theme="light"].is-settings .tab[href="#settings"] {
+    :root[data-theme="light"] .item[aria-current="page"] {
       box-shadow: 0 1px 2px rgba(28, 25, 21, 0.12);
     }
 
-    .tab:focus-visible {
+    .item:focus-visible {
       outline: 2px solid var(--fg);
       outline-offset: 2px;
+    }
+
+    .mark,
+    .chevron {
+      width: 0.5rem;
+      height: 0.5rem;
+      flex: none;
+    }
+
+    .chevron {
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg);
+      transition: transform 0.18s ease;
+    }
+
+    .item[aria-expanded="true"] .chevron {
+      transform: rotate(45deg);
     }
 
     main {
@@ -205,25 +237,20 @@
     .site-name,
     .tagline { margin-bottom: 0; }
 
-    #panel-settings { display: none; }
-    html.is-settings #panel-settings { display: block; }
-    html.is-settings #panel-home { display: none; }
-
     @media (max-width: 700px) {
       .banner { padding: 0.85rem 1rem; }
       .shell { flex-direction: column; }
       .side {
         width: auto;
-        flex-direction: row;
         border-right: 0;
         border-bottom: 1px solid var(--line);
-        padding: 0.55rem 0.75rem;
+        padding: 0.55rem 0.7rem 0.7rem;
       }
       main { padding: 1.25rem 1rem 2.5rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      body, .tab, .track, .knob { transition: none; }
+      body, .item, .track, .knob, .chevron { transition: none; }
     }
   </style>
 </head>
@@ -242,22 +269,75 @@
   </header>
   <div class="shell">
     <nav class="side" aria-label="Primary">
-      <a class="tab" href="#home">Home</a>
-      <a class="tab" href="#settings">Settings</a>
+      <div class="node">
+        <button type="button" class="item" data-page="home" aria-expanded="false"><span class="chevron" aria-hidden="true"></span>Home</button>
+        <div class="children">
+          <div class="node">
+            <button type="button" class="item" data-page="home-1" aria-expanded="false"><span class="chevron" aria-hidden="true"></span>Home 1</button>
+            <div class="children">
+              <button type="button" class="item" data-page="home-1a"><span class="mark" aria-hidden="true"></span>Home 1a</button>
+              <button type="button" class="item" data-page="home-1b"><span class="mark" aria-hidden="true"></span>Home 1b</button>
+            </div>
+          </div>
+          <button type="button" class="item" data-page="home-2"><span class="mark" aria-hidden="true"></span>Home 2</button>
+          <button type="button" class="item" data-page="home-3"><span class="mark" aria-hidden="true"></span>Home 3</button>
+        </div>
+      </div>
+      <div class="node">
+        <button type="button" class="item" data-page="settings" aria-expanded="false"><span class="chevron" aria-hidden="true"></span>Settings</button>
+        <div class="children">
+          <div class="node">
+            <button type="button" class="item" data-page="settings-1" aria-expanded="false"><span class="chevron" aria-hidden="true"></span>Settings 1</button>
+            <div class="children">
+              <button type="button" class="item" data-page="settings-1a"><span class="mark" aria-hidden="true"></span>Settings 1a</button>
+              <button type="button" class="item" data-page="settings-1b"><span class="mark" aria-hidden="true"></span>Settings 1b</button>
+            </div>
+          </div>
+          <button type="button" class="item" data-page="settings-2"><span class="mark" aria-hidden="true"></span>Settings 2</button>
+          <button type="button" class="item" data-page="settings-3"><span class="mark" aria-hidden="true"></span>Settings 3</button>
+        </div>
+      </div>
+      <div class="node">
+        <button type="button" class="item" data-page="projects" aria-expanded="false"><span class="chevron" aria-hidden="true"></span>Projects</button>
+        <div class="children">
+          <div class="node">
+            <button type="button" class="item" data-page="projects-1" aria-expanded="false"><span class="chevron" aria-hidden="true"></span>Projects 1</button>
+            <div class="children">
+              <button type="button" class="item" data-page="projects-1a"><span class="mark" aria-hidden="true"></span>Projects 1a</button>
+              <button type="button" class="item" data-page="projects-1b"><span class="mark" aria-hidden="true"></span>Projects 1b</button>
+            </div>
+          </div>
+          <button type="button" class="item" data-page="projects-2"><span class="mark" aria-hidden="true"></span>Projects 2</button>
+          <button type="button" class="item" data-page="projects-3"><span class="mark" aria-hidden="true"></span>Projects 3</button>
+        </div>
+      </div>
     </nav>
     <main>
-      <section id="panel-settings">
-        <h1>Settings</h1>
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-      </section>
-      <section id="panel-home">check</section>
+      <section data-page-panel="home"><h1>Home</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
+      <section data-page-panel="home-1" hidden><h1>Home 1</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></section>
+      <section data-page-panel="home-1a" hidden><h1>Home 1a</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Duis aute irure dolor in reprehenderit in voluptate velit esse.</p></section>
+      <section data-page-panel="home-1b" hidden><h1>Home 1b</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa.</p></section>
+      <section data-page-panel="home-2" hidden><h1>Home 2</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
+      <section data-page-panel="home-3" hidden><h1>Home 3</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></section>
+      <section data-page-panel="settings" hidden><h1>Settings</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
+      <section data-page-panel="settings-1" hidden><h1>Settings 1</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></section>
+      <section data-page-panel="settings-1a" hidden><h1>Settings 1a</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Duis aute irure dolor in reprehenderit in voluptate velit esse.</p></section>
+      <section data-page-panel="settings-1b" hidden><h1>Settings 1b</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa.</p></section>
+      <section data-page-panel="settings-2" hidden><h1>Settings 2</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
+      <section data-page-panel="settings-3" hidden><h1>Settings 3</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></section>
+      <section data-page-panel="projects" hidden><h1>Projects</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
+      <section data-page-panel="projects-1" hidden><h1>Projects 1</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></section>
+      <section data-page-panel="projects-1a" hidden><h1>Projects 1a</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Duis aute irure dolor in reprehenderit in voluptate velit esse.</p></section>
+      <section data-page-panel="projects-1b" hidden><h1>Projects 1b</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa.</p></section>
+      <section data-page-panel="projects-2" hidden><h1>Projects 2</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p></section>
+      <section data-page-panel="projects-3" hidden><h1>Projects 3</h1><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p></section>
     </main>
   </div>
   <script>
     (function () {
       var root = document.documentElement;
       var sw = document.getElementById("theme-switch");
+      var nav = document.querySelector(".side");
 
       function apply(theme) {
         var dark = theme !== "light";
@@ -278,28 +358,58 @@
         toggle();
       });
 
-      function showView(settings, updateUrl) {
-        root.classList.toggle("is-settings", settings);
-        if (updateUrl) {
-          var next = settings ? "#settings" : "#home";
-          if (location.hash !== next) history.replaceState(null, "", next);
-        }
-        document.querySelectorAll(".tab").forEach(function (tab) {
-          var current = tab.getAttribute("href") === (settings ? "#settings" : "#home");
-          if (current) tab.setAttribute("aria-current", "page");
-          else tab.removeAttribute("aria-current");
-        });
+      function panel(id) {
+        return document.querySelector('[data-page-panel="' + id + '"]');
       }
 
-      document.querySelectorAll(".tab").forEach(function (tab) {
-        tab.addEventListener("click", function (event) {
-          event.preventDefault();
-          showView(tab.getAttribute("href") === "#settings", true);
+      function expandAncestors(id) {
+        var item = nav.querySelector('.item[data-page="' + id + '"]');
+        var node = item ? item.parentElement : null;
+        while (node && node !== nav) {
+          if (node.classList.contains("children")) {
+            node.classList.add("open");
+            var toggleItem = node.parentElement.querySelector(":scope > .item");
+            if (toggleItem) toggleItem.setAttribute("aria-expanded", "true");
+          }
+          node = node.parentElement;
+        }
+      }
+
+      function showPage(id, updateUrl) {
+        if (!panel(id)) id = "home";
+        document.querySelectorAll("[data-page-panel]").forEach(function (section) {
+          section.hidden = section.getAttribute("data-page-panel") !== id;
         });
+        nav.querySelectorAll(".item").forEach(function (item) {
+          if (item.getAttribute("data-page") === id) item.setAttribute("aria-current", "page");
+          else item.removeAttribute("aria-current");
+        });
+        expandAncestors(id);
+        if (updateUrl) {
+          var next = "#" + id;
+          if (location.hash !== next) history.replaceState(null, "", next);
+        }
+      }
+
+      nav.addEventListener("click", function (event) {
+        var item = event.target.closest(".item");
+        if (!item) return;
+        var node = item.parentElement;
+        var children = node.classList.contains("node") ? node.querySelector(":scope > .children") : null;
+        if (children && item.getAttribute("aria-expanded") !== "true") {
+          item.setAttribute("aria-expanded", "true");
+          children.classList.add("open");
+          return;
+        }
+        showPage(item.getAttribute("data-page"), true);
+      });
+
+      window.addEventListener("hashchange", function () {
+        showPage((location.hash || "#home").replace("#", ""), false);
       });
 
       apply(root.getAttribute("data-theme") === "light" ? "light" : "dark");
-      showView(location.hash === "#settings", false);
+      showPage((location.hash || "#home").replace("#", ""), false);
     })();
   </script>
 </body>
