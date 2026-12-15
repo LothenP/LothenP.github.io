@@ -19,7 +19,8 @@
       --fg: #f3f1ec;
       --muted: #b0aaa2;
       --line: #2c3138;
-      --capsule: #22262c;
+      --side: #191c22;
+      --banner: linear-gradient(105deg, #2a3548 0%, #1b2028 46%, #14161a 100%);
       --active: #f3f1ec;
       --active-fg: #14161a;
       --hover: #2e343c;
@@ -34,10 +35,11 @@
       --fg: #1c1915;
       --muted: #5e584f;
       --line: #e4dcd0;
-      --capsule: #e7e1d6;
+      --side: #efeae1;
+      --banner: linear-gradient(105deg, #f0e2cc 0%, #f4ece1 48%, #f6f3ec 100%);
       --active: #ffffff;
       --active-fg: #1c1915;
-      --hover: #efeae2;
+      --hover: #e4ddd2;
       --track: #d2c9bb;
       --track-edge: rgba(28, 25, 21, 0.16);
       --knob: #ffffff;
@@ -46,6 +48,8 @@
     * { box-sizing: border-box; }
 
     body {
+      display: flex;
+      flex-direction: column;
       margin: 0;
       min-height: 100vh;
       background: var(--bg);
@@ -54,52 +58,35 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .bar {
+    .banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 0.85rem 1.25rem;
+      padding: 1rem 1.25rem;
+      background: var(--banner);
       border-bottom: 1px solid var(--line);
     }
 
-    .tabs {
-      display: flex;
-      gap: 0.2rem;
-      padding: 0.2rem;
-      background: var(--capsule);
-      border-radius: 999px;
+    .site-name {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
     }
 
-    .tab {
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
+    .tagline {
+      margin: 0.15rem 0 0;
       color: var(--muted);
-      font-size: 0.95rem;
-      text-decoration: none;
-      transition: background-color 0.18s ease, color 0.18s ease;
-    }
-
-    .tab:hover {
-      background: var(--hover);
-      color: var(--fg);
-    }
-
-    body:not(:has(#settings:target)) .tab[href="#home"],
-    body:has(#settings:target) .tab[href="#settings"] {
-      background: var(--active);
-      color: var(--active-fg);
-    }
-
-    .tab:focus-visible {
-      outline: 2px solid var(--fg);
-      outline-offset: 2px;
+      font-size: 0.9rem;
     }
 
     .theme {
       display: flex;
       align-items: center;
       gap: 0.55rem;
+      flex: none;
       cursor: pointer;
       user-select: none;
     }
@@ -148,9 +135,58 @@
 
     :root[data-theme="light"] .knob { transform: translateX(0); }
 
+    .shell {
+      display: flex;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      width: 12rem;
+      flex: none;
+      padding: 0.85rem 0.7rem;
+      background: var(--side);
+      border-right: 1px solid var(--line);
+    }
+
+    .tab {
+      display: block;
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .tab:hover {
+      background: var(--hover);
+      color: var(--fg);
+    }
+
+    body:not(:has(#settings:target)) .tab[href="#home"],
+    body:has(#settings:target) .tab[href="#settings"] {
+      background: var(--active);
+      color: var(--active-fg);
+    }
+
+    :root[data-theme="light"] body:not(:has(#settings:target)) .tab[href="#home"],
+    :root[data-theme="light"] body:has(#settings:target) .tab[href="#settings"] {
+      box-shadow: 0 1px 2px rgba(28, 25, 21, 0.12);
+    }
+
+    .tab:focus-visible {
+      outline: 2px solid var(--fg);
+      outline-offset: 2px;
+    }
+
     main {
+      flex: 1;
       max-width: 40rem;
-      padding: 1.5rem 1.25rem 3rem;
+      padding: 1.5rem 1.35rem 3rem;
     }
 
     h1 {
@@ -162,14 +198,24 @@
 
     p { margin: 0 0 0.9rem; }
 
+    .site-name,
+    .tagline { margin-bottom: 0; }
+
     #settings { display: none; }
     #settings:target { display: block; }
     #settings:target ~ #home { display: none; }
 
-    @media (max-width: 420px) {
-      .bar { padding: 0.75rem 1rem; }
-      .tab { padding: 0.45rem 0.75rem; }
-      main { padding-left: 1rem; padding-right: 1rem; }
+    @media (max-width: 700px) {
+      .banner { padding: 0.85rem 1rem; }
+      .shell { flex-direction: column; }
+      .side {
+        width: auto;
+        flex-direction: row;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 0.55rem 0.75rem;
+      }
+      main { padding: 1.25rem 1rem 2.5rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -178,11 +224,11 @@
   </style>
 </head>
 <body>
-  <header class="bar">
-    <nav class="tabs" aria-label="Primary">
-      <a class="tab" href="#home">Home</a>
-      <a class="tab" href="#settings">Settings</a>
-    </nav>
+  <header class="banner">
+    <div class="banner-copy">
+      <p class="site-name">LothenP</p>
+      <p class="tagline">Lorem ipsum dolor sit amet.</p>
+    </div>
     <div class="theme">
       <span class="theme-name" id="theme-name"></span>
       <div id="theme-switch" class="switch" role="switch" aria-checked="true" tabindex="0" aria-label="Dark mode">
@@ -190,14 +236,20 @@
       </div>
     </div>
   </header>
-  <main>
-    <section id="settings">
-      <h1>Settings</h1>
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-      <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-    </section>
-    <section id="home">check</section>
-  </main>
+  <div class="shell">
+    <nav class="side" aria-label="Primary">
+      <a class="tab" href="#home">Home</a>
+      <a class="tab" href="#settings">Settings</a>
+    </nav>
+    <main>
+      <section id="settings">
+        <h1>Settings</h1>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+      </section>
+      <section id="home">check</section>
+    </main>
+  </div>
   <script>
     (function () {
       var root = document.documentElement;
