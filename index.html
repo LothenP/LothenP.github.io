@@ -11,6 +11,7 @@
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
     } catch (e) {}
+    if (location.hash === "#settings") document.documentElement.classList.add("is-settings");
   </script>
   <style>
     :root {
@@ -46,6 +47,8 @@
     }
 
     * { box-sizing: border-box; }
+
+    html { overflow-y: scroll; }
 
     body {
       display: flex;
@@ -167,14 +170,14 @@
       color: var(--fg);
     }
 
-    body:not(:has(#settings:target)) .tab[href="#home"],
-    body:has(#settings:target) .tab[href="#settings"] {
+    html:not(.is-settings) .tab[href="#home"],
+    html.is-settings .tab[href="#settings"] {
       background: var(--active);
       color: var(--active-fg);
     }
 
-    :root[data-theme="light"] body:not(:has(#settings:target)) .tab[href="#home"],
-    :root[data-theme="light"] body:has(#settings:target) .tab[href="#settings"] {
+    :root[data-theme="light"]:not(.is-settings) .tab[href="#home"],
+    :root[data-theme="light"].is-settings .tab[href="#settings"] {
       box-shadow: 0 1px 2px rgba(28, 25, 21, 0.12);
     }
 
@@ -184,7 +187,8 @@
     }
 
     main {
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       max-width: 40rem;
       padding: 1.5rem 1.35rem 3rem;
     }
@@ -201,9 +205,9 @@
     .site-name,
     .tagline { margin-bottom: 0; }
 
-    #settings { display: none; }
-    #settings:target { display: block; }
-    #settings:target ~ #home { display: none; }
+    #panel-settings { display: none; }
+    html.is-settings #panel-settings { display: block; }
+    html.is-settings #panel-home { display: none; }
 
     @media (max-width: 700px) {
       .banner { padding: 0.85rem 1rem; }
@@ -242,12 +246,12 @@
       <a class="tab" href="#settings">Settings</a>
     </nav>
     <main>
-      <section id="settings">
+      <section id="panel-settings">
         <h1>Settings</h1>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
         <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
       </section>
-      <section id="home">check</section>
+      <section id="panel-home">check</section>
     </main>
   </div>
   <script>
@@ -274,8 +278,12 @@
         toggle();
       });
 
-      function syncTabs() {
-        var settings = location.hash === "#settings";
+      function showView(settings, updateUrl) {
+        root.classList.toggle("is-settings", settings);
+        if (updateUrl) {
+          var next = settings ? "#settings" : "#home";
+          if (location.hash !== next) history.replaceState(null, "", next);
+        }
         document.querySelectorAll(".tab").forEach(function (tab) {
           var current = tab.getAttribute("href") === (settings ? "#settings" : "#home");
           if (current) tab.setAttribute("aria-current", "page");
@@ -283,9 +291,15 @@
         });
       }
 
+      document.querySelectorAll(".tab").forEach(function (tab) {
+        tab.addEventListener("click", function (event) {
+          event.preventDefault();
+          showView(tab.getAttribute("href") === "#settings", true);
+        });
+      });
+
       apply(root.getAttribute("data-theme") === "light" ? "light" : "dark");
-      window.addEventListener("hashchange", syncTabs);
-      syncTabs();
+      showView(location.hash === "#settings", false);
     })();
   </script>
 </body>
