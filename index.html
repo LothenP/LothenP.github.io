@@ -1,28 +1,240 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>check</title>
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (e) {}
+  </script>
   <style>
-    body { font-family: sans-serif; margin: 1.25rem; line-height: 1.5; }
-    nav { margin-bottom: 1.5rem; }
-    nav a { margin-right: 1rem; }
+    :root {
+      color-scheme: dark;
+      --bg: #14161a;
+      --fg: #f3f1ec;
+      --muted: #b0aaa2;
+      --line: #2c3138;
+      --capsule: #22262c;
+      --active: #f3f1ec;
+      --active-fg: #14161a;
+      --hover: #2e343c;
+      --track: #3c424c;
+      --track-edge: rgba(255, 255, 255, 0.14);
+      --knob: #f7f5f0;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f3ec;
+      --fg: #1c1915;
+      --muted: #5e584f;
+      --line: #e4dcd0;
+      --capsule: #e7e1d6;
+      --active: #ffffff;
+      --active-fg: #1c1915;
+      --hover: #efeae2;
+      --track: #d2c9bb;
+      --track-edge: rgba(28, 25, 21, 0.16);
+      --knob: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.5 system-ui, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.2rem;
+      padding: 0.2rem;
+      background: var(--capsule);
+      border-radius: 999px;
+    }
+
+    .tab {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .tab:hover {
+      background: var(--hover);
+      color: var(--fg);
+    }
+
+    body:not(:has(#settings:target)) .tab[href="#home"],
+    body:has(#settings:target) .tab[href="#settings"] {
+      background: var(--active);
+      color: var(--active-fg);
+    }
+
+    .tab:focus-visible {
+      outline: 2px solid var(--fg);
+      outline-offset: 2px;
+    }
+
+    .theme {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .theme-name {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .theme-name::before { content: "Dark"; }
+    :root[data-theme="light"] .theme-name::before { content: "Light"; }
+
+    .switch {
+      display: inline-flex;
+      padding: 6px 2px;
+      border-radius: 999px;
+    }
+
+    .switch:focus-visible .track {
+      outline: 2px solid var(--fg);
+      outline-offset: 3px;
+    }
+
+    .track {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--track);
+      box-shadow: inset 0 0 0 1px var(--track-edge);
+      transition: background-color 0.2s ease;
+    }
+
+    .knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--knob);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      transform: translateX(20px);
+      transition: transform 0.2s ease;
+    }
+
+    :root[data-theme="light"] .knob { transform: translateX(0); }
+
+    main {
+      max-width: 40rem;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    p { margin: 0 0 0.9rem; }
+
     #settings { display: none; }
     #settings:target { display: block; }
     #settings:target ~ #home { display: none; }
+
+    @media (max-width: 420px) {
+      .bar { padding: 0.75rem 1rem; }
+      .tab { padding: 0.45rem 0.75rem; }
+      main { padding-left: 1rem; padding-right: 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body, .tab, .track, .knob { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <nav aria-label="Primary">
-    <a href="#home">Home</a>
-    <a href="#settings">Settings</a>
-  </nav>
-  <section id="settings">
-    <h1>Settings</h1>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-  </section>
-  <section id="home">check</section>
+  <header class="bar">
+    <nav class="tabs" aria-label="Primary">
+      <a class="tab" href="#home">Home</a>
+      <a class="tab" href="#settings">Settings</a>
+    </nav>
+    <div class="theme">
+      <span class="theme-name" id="theme-name"></span>
+      <div id="theme-switch" class="switch" role="switch" aria-checked="true" tabindex="0" aria-label="Dark mode">
+        <span class="track"><span class="knob"></span></span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="settings">
+      <h1>Settings</h1>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+    </section>
+    <section id="home">check</section>
+  </main>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var sw = document.getElementById("theme-switch");
+
+      function apply(theme) {
+        var dark = theme !== "light";
+        root.setAttribute("data-theme", dark ? "dark" : "light");
+        sw.setAttribute("aria-checked", dark ? "true" : "false");
+        sw.setAttribute("aria-label", dark ? "Dark mode" : "Light mode");
+        try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+      }
+
+      function toggle() {
+        apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      }
+
+      document.querySelector(".theme").addEventListener("click", toggle);
+      sw.addEventListener("keydown", function (event) {
+        if (event.key !== " " && event.key !== "Enter") return;
+        event.preventDefault();
+        toggle();
+      });
+
+      function syncTabs() {
+        var settings = location.hash === "#settings";
+        document.querySelectorAll(".tab").forEach(function (tab) {
+          var current = tab.getAttribute("href") === (settings ? "#settings" : "#home");
+          if (current) tab.setAttribute("aria-current", "page");
+          else tab.removeAttribute("aria-current");
+        });
+      }
+
+      apply(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+      window.addEventListener("hashchange", syncTabs);
+      syncTabs();
+    })();
+  </script>
 </body>
 </html>
